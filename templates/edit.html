@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Edit Task</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="wrapper-auth">
+    <h1 class="auth-title">Edit Task</h1>
+    <form action="FORM_ACTION" method="POST" class="form-group">
+        <input type="text" name="title" id="titleInput" required>
+        <textarea name="notes" id="notesInput"></textarea>
+        <button type="submit" class="btn btn-yellow btn-full">Update Task</button>
+    </form>
+    <div class="link-row"><a href="/">Cancel</a></div>
+</div>
+<script>
+    document.getElementById("titleInput").value = "TASK_TITLE";
+    document.getElementById("notesInput").value = "TASK_NOTES";
+    document.querySelector("form").action = "/update/TASK_ID";
+</script>
+</body>
+</html>

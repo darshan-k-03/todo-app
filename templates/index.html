@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Todo App</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="wrapper">
+
+    <div class="header">
+        <h1>My Todo List</h1>
+        <div class="links">
+            <a href="/dashboard" class="btn btn-blue">Dashboard</a>
+            <a href="/logout" class="btn btn-red">Logout</a>
+        </div>
+    </div>
+
+    <p class="welcome">Welcome, <b>USERNAME</b></p>
+
+    <p class="summary">
+        Total: TOTAL | Done: DONE_COUNT | Pending: PENDING_COUNT
+    </p>
+
+    <div class="progress-wrap">
+        <div class="progress-fill" id="prog"></div>
+    </div>
+
+    <div class="box">
+        <form action="/add" method="POST" class="form-group">
+            <input type="text" name="title" placeholder="Task title..." required>
+            <textarea name="notes" placeholder="Notes (optional)..."></textarea>
+            <button type="submit" class="btn btn-green btn-full">Add Task</button>
+        </form>
+    </div>
+
+    <form action="/" method="GET" class="search-row">
+        <input type="text" name="search" placeholder="Search..." id="searchInput">
+        <select name="filter" id="filterSelect">
+            <option value="all">All</option>
+            <option value="pending">Pending</option>
+            <option value="done">Done</option>
+        </select>
+        <button type="submit" class="btn btn-blue">Search</button>
+        <a href="/" class="btn btn-gray">Reset</a>
+    </form>
+
+    <ul id="taskList"></ul>
+    <p class="empty" id="emptyMsg" style="display:none">No tasks found. Add one above!</p>
+
+</div>
+
+<script>
+    var TASKS        = TASKS_JSON;
+    var SEARCH_VAL   = "SEARCH_VALUE";
+    var FILTER_VAL   = "FILTER_VALUE";
+    var PERCENT_VAL  = "PERCENT_VALUE";
+    var USERNAME_VAL = "USERNAME";
+
+    document.getElementById("prog").style.width = PERCENT_VAL;
+    document.querySelector(".welcome b").textContent = USERNAME_VAL;
+    document.getElementById("searchInput").value = SEARCH_VAL;
+
+    var sel = document.getElementById("filterSelect");
+    for (var i = 0; i < sel.options.length; i++) {
+        if (sel.options[i].value === FILTER_VAL) {
+            sel.options[i].selected = true;
+        }
+    }
+
+    var list = document.getElementById("taskList");
+    var empty = document.getElementById("emptyMsg");
+
+    if (TASKS.length === 0) {
+        empty.style.display = "block";
+    } else {
+        TASKS.forEach(function(task) {
+            var li = document.createElement("li");
+            if (task.done) li.className = "done-li";
+
+            var nameClass = task.done ? "task-name done-text" : "task-name";
+            var badge     = task.done
+                ? '<span class="badge badge-done">Done</span>'
+                : '<span class="badge badge-pending">Pending</span>';
+
+            var actionBtn = task.done
+                ? '<a href="/complete/' + task.id + '" class="btn btn-gray">Undo</a>'
+                : '<a href="/complete/' + task.id + '" class="btn btn-teal">Done</a>';
+
+            var notes = task.notes
+                ? '<div class="notes-box">' + task.notes + '</div>'
+                : '';
+
+            li.innerHTML = (
+                '<div class="task-row">' +
+                '<span class="' + nameClass + '">' + task.title + badge + '</span>' +
+                '<div class="actions">' +
+                actionBtn +
+                '<a href="/edit/' + task.id + '" class="btn btn-yellow">Edit</a>' +
+                '<a href="/delete/' + task.id + '" class="btn btn-red">Delete</a>' +
+                '</div></div>' + notes
+            );
+            list.appendChild(li);
+        });
+    }
+</script>
+</body>
+</html>

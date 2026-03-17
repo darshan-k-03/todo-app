@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="/static/dashboard.js"></script>
+</head>
+<body>
+<div class="wrapper-wide">
+
+    <div class="header">
+        <h1>Dashboard</h1>
+        <div class="links">
+            <a href="/" class="btn btn-green">My Tasks</a>
+            <a href="/logout" class="btn btn-red">Logout</a>
+        </div>
+    </div>
+
+    <p class="welcome">Welcome, <b>USERNAME</b></p>
+
+    <div class="cards">
+        <div class="card">
+            <h2 class="num-blue" id="totalNum">0</h2>
+            <p>Total Tasks</p>
+        </div>
+        <div class="card">
+            <h2 class="num-green" id="doneNum">0</h2>
+            <p>Completed</p>
+        </div>
+        <div class="card">
+            <h2 class="num-yellow" id="pendNum">0</h2>
+            <p>Pending</p>
+        </div>
+    </div>
+
+    <div class="prog-section">
+        <h3>Overall Progress</h3>
+        <div class="prog-wrap">
+            <div class="prog-fill" id="progFill"></div>
+        </div>
+        <p class="prog-label" id="progLabel"></p>
+    </div>
+
+    <div class="charts">
+        <div class="chart-box">
+            <h3>Task Status</h3>
+            <canvas id="donutChart" height="200"></canvas>
+        </div>
+        <div class="chart-box">
+            <h3>Task Overview</h3>
+            <canvas id="barChart" height="200"></canvas>
+        </div>
+    </div>
+
+    <div class="tbl-section">
+        <h3>All Tasks</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th>Task</th>
+                    <th>Notes</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="taskTableBody"></tbody>
+        </table>
+        <p class="empty" id="emptyMsg" style="display:none">No tasks yet!</p>
+    </div>
+
+</div>
+
+<script>
+    var TOTAL   = TOTAL_VAL;
+    var DONE    = DONE_VAL;
+    var PENDING = PENDING_VAL;
+    var PERCENT = "PERCENT_VAL";
+    var TASKS   = TASKS_JSON;
+    var UNAME   = "USERNAME_VAL";
+
+    document.querySelector(".welcome b").textContent = UNAME;
+    document.getElementById("totalNum").textContent  = TOTAL;
+    document.getElementById("doneNum").textContent   = DONE;
+    document.getElementById("pendNum").textContent   = PENDING;
+    document.getElementById("progFill").style.width  = PERCENT;
+    document.getElementById("progLabel").textContent = PERCENT + " Completed";
+
+    var tbody = document.getElementById("taskTableBody");
+    var empty = document.getElementById("emptyMsg");
+
+    if (TASKS.length === 0) {
+        empty.style.display = "block";
+    } else {
+        TASKS.forEach(function(task, i) {
+            var badge = task.done
+                ? '<span class="s-done">Done</span>'
+                : '<span class="s-pend">Pending</span>';
+            var tr = document.createElement("tr");
+            tr.innerHTML = (
+                '<td>' + (i+1) + '</td>' +
+                '<td>' + task.title + '</td>' +
+                '<td>' + task.notes + '</td>' +
+                '<td>' + badge + '</td>'
+            );
+            tbody.appendChild(tr);
+        });
+    }
+
+    window.addEventListener("load", function() {
+        loadCharts(DONE, PENDING, TOTAL);
+    });
+</script>
+</body>
+</html>
